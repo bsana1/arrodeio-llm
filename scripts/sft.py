@@ -36,6 +36,7 @@ warnings.filterwarnings("ignore")
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 from peft import LoraConfig, get_peft_model
+from templates import ensure_chat_template
 
 BASE_MODEL = os.environ.get("SFT_BASE", "TucanoBR/Tucano-1b1-Instruct")
 BASE = os.path.dirname(__file__)
@@ -140,7 +141,7 @@ def demo(model, tok, n_tokens=70):
 def main():
     print(f"device: {device}", flush=True)
     print(f"loading {BASE_MODEL} ...", flush=True)
-    tok = AutoTokenizer.from_pretrained(BASE_MODEL)
+    tok = ensure_chat_template(AutoTokenizer.from_pretrained(BASE_MODEL))
     if tok.pad_token is None:
         tok.pad_token = tok.eos_token
     dtype = torch.bfloat16 if device == "cuda" else torch.float32

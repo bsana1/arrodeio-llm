@@ -14,6 +14,7 @@ import gc
 
 import torch
 from peft import PeftModel
+from templates import ensure_chat_template
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 PROMPTS = [
@@ -30,7 +31,7 @@ PROMPTS = [
 
 def run(label, base, adapter, seeds, settings):
     print(f"\n{'#' * 70}\n# {label}: {base} + {adapter}\n{'#' * 70}", flush=True)
-    tok = AutoTokenizer.from_pretrained(base)
+    tok = ensure_chat_template(AutoTokenizer.from_pretrained(base))
     model = AutoModelForCausalLM.from_pretrained(base, dtype=torch.bfloat16).to("cuda")
     model = PeftModel.from_pretrained(model, adapter).eval()
     for temp, rep in settings:
